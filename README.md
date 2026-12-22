@@ -5,6 +5,7 @@ TextDisplayShapes renders geometric shapes with Minecraft Text Display entities.
 Version 3.0.0 replaces the packet module's EntityLib implementation with VirtualEntities and PacketEvents.
 Version 3.0.1 adds Minecraft 26.3 support and corrects Text Display line and face orientation.
 Version 3.1.0 adds in-place animated updates (`setPoints`, `setColor`, `translate`, interpolation and teleport durations), reusable `ShapeStyle`, `ShapeGroup`, box outlines and faces, and batched packet updates.
+Version 3.1.1 adds Minecraft 26.4 support through PacketEvents 2.15.1.
 
 ## Modules
 
@@ -17,18 +18,18 @@ Version 3.1.0 adds in-place animated updates (`setPoints`, `setColor`, `translat
 
 ## Requirements
 
-- Minecraft 26.3 is the compiled and verified target. The modules keep Java 17 bytecode and their API usage is unchanged by this upgrade, so the existing Text Display floor (Minecraft 1.19.4+) is unaffected.
+- Minecraft 26.4.1 is the compiled and verified target. The modules keep Java 17 bytecode and their API usage is unchanged by this upgrade, so the existing Text Display floor (Minecraft 1.19.4+) is unaffected.
 - Java 17+ at runtime: the published modules keep Java 17 bytecode
-- Java 25 to build from source, because the 26.3 APIs are Java 25 class files
-- PacketEvents 2.14.0+ initialized by the host platform when using the packet module
-- VirtualEntities v0.9.0 is pulled transitively by the packet module
+- Java 25 to build from source, because the 26.4 APIs are Java 25 class files
+- PacketEvents 2.15.1+ initialized by the host platform when using the packet module
+- VirtualEntities v0.10.0 is pulled transitively by the packet module
 
 | Component | Version |
 | --- | --- |
-| Minecraft | 26.3 |
-| Paper API | `26.3.build.41-alpha` |
-| Spigot API | `26.3-R0.1-SNAPSHOT` |
-| PacketEvents | 2.14.0 |
+| Minecraft | 26.4.1 |
+| Paper API | `26.4.1.build.81-alpha` |
+| Spigot API | `26.4.1-R0.1-SNAPSHOT` |
+| PacketEvents | 2.15.1 |
 | Build JDK | 25 |
 | Runtime bytecode | Java 17 |
 
@@ -51,7 +52,7 @@ Then add the needed module. For packet-only rendering:
 <dependency>
     <groupId>dev.twme</groupId>
     <artifactId>textdisplayshape-packet</artifactId>
-    <version>3.1.0</version>
+    <version>3.1.1</version>
 </dependency>
 ```
 
@@ -72,7 +73,7 @@ the project's release workflow. Prefer the TWME repository for production builds
 <dependency>
     <groupId>com.github.TWME-TW.TextDisplayShapes</groupId>
     <artifactId>textdisplayshape-packet</artifactId>
-    <version>v3.1.0</version>
+    <version>v3.1.1</version>
 </dependency>
 ```
 
@@ -189,13 +190,13 @@ Builders provide color, brightness, see-through, view range, double-sided, root-
 ## Migrating From 2.x
 
 - Remove EntityLib initialization and dependencies.
-- Use PacketEvents 2.14.0+ and let VirtualEntities manage packet-only entities.
+- Use PacketEvents 2.15.1+ and let VirtualEntities manage packet-only entities.
 - Prefer `new PacketShapeFactory(VirtualEntities.create())` at plugin scope; the no-argument constructor remains available for small standalone uses and closes its manager when the factory is closed.
 - `PacketLine`, `PacketPolyline`, `PacketTriangle`, and `PacketParallelogram` now expose `List<VirtualEntity>` from `getEntities()` instead of EntityLib wrappers.
 
 ## Verification
 
-`integration/mineflayer/run-e2e.sh` launches Paper 1.21.11 with PacketEvents, creates a packet-only root-anchored line, and verifies from Mineflayer that Text Display spawn, metadata rebase, root movement, and packet bundle ordering all work. It also checks that an animated `setPoints` and `setColor` update reuses the same entity with the requested interpolation, and that `translate` moves the root anchor with the requested teleport duration. The fixture is compiled against the version installed from the current checkout. The same test can run from the manual GitHub Actions E2E workflow. Mineflayer still only speaks up to Minecraft 26.1, so that harness keeps its 1.21.11 server even though the modules target 26.3.
+`integration/mineflayer/run-e2e.sh` launches Paper 1.21.11 with PacketEvents, creates a packet-only root-anchored line, and verifies from Mineflayer that Text Display spawn, metadata rebase, root movement, and packet bundle ordering all work. It also checks that an animated `setPoints` and `setColor` update reuses the same entity with the requested interpolation, and that `translate` moves the root anchor with the requested teleport duration. The fixture is compiled against the version installed from the current checkout. The same test can run from the manual GitHub Actions E2E workflow. Mineflayer still only speaks up to Minecraft 26.1, so that harness keeps its 1.21.11 server even though the modules target 26.4.1.
 
 ## Credits
 

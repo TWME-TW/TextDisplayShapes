@@ -7,7 +7,7 @@
     <parent>
         <groupId>dev.twme</groupId>
         <artifactId>TextDisplayShape</artifactId>
-        <version>3.1.0</version>
+        <version>3.1.1</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -53,17 +53,17 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>26.3.build.41-alpha</version>
+            <version>26.4.1.build.81-alpha</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>com.github.retrooper</groupId>
             <artifactId>packetevents-spigot</artifactId>
-            <version>2.14.0</version>
+            <version>2.15.1</version>
             <scope>provided</scope>
         </dependency>
         <!--
-        PacketEvents still ships Adventure 4.26.1 while Paper 26.3 builds against 5.2.0.
+        PacketEvents still ships Adventure 4.26.1 while Paper 26.4 builds against 5.2.0.
         These pins keep the compile classpath on Paper's version instead of Maven's
         nearest-wins pick, which fails with "cannot access
         net.kyori.adventure.text.object.ObjectContentsLike".
@@ -89,8 +89,19 @@
         <dependency>
             <groupId>com.github.twme-ai</groupId>
             <artifactId>VirtualEntities</artifactId>
-            <version>v0.9.0</version>
+            <version>v0.10.0</version>
             <scope>compile</scope>
+            <!-- v0.10.0 lists these as compile dependencies; consumers would shade a second PacketEvents. -->
+            <exclusions>
+                <exclusion>
+                    <groupId>com.github.retrooper</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+                <exclusion>
+                    <groupId>net.kyori</groupId>
+                    <artifactId>*</artifactId>
+                </exclusion>
+            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.mockito</groupId>
@@ -101,7 +112,7 @@
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>6.1.0</version>
+            <version>6.1.3</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
