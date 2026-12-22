@@ -215,7 +215,7 @@ final class VirtualTextDisplaySupport {
                             oldTranslation.getZ() - deltaZ
                     )
             );
-            entity.syncMetadata();
+            entity.syncMetadataChanges();
         });
     }
 

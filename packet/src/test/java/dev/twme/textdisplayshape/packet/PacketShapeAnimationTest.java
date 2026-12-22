@@ -11,7 +11,9 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import org.bukkit.Location;
 import org.joml.Vector3f;
@@ -27,6 +29,7 @@ import com.github.retrooper.packetevents.manager.server.ServerManager;
 import com.github.retrooper.packetevents.manager.server.ServerVersion;
 import com.github.retrooper.packetevents.settings.PacketEventsSettings;
 import com.github.retrooper.packetevents.wrapper.PacketWrapper;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerDestroyEntities;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityMetadata;
 
 import dev.twme.textdisplayshape.shape.BoxOutline;
@@ -112,6 +115,72 @@ class PacketShapeAnimationTest {
         assertEquals(3, metadataPackets, "one metadata packet per triangle piece");
         assertTrue(sent.get(0).getClass().getSimpleName().contains("Bundle"), "bundle opens first: " + sent);
         assertTrue(sent.get(sent.size() - 1).getClass().getSimpleName().contains("Bundle"), "bundle closes last");
+    }
+
+    @Test
+    void colorUpdatesSendOnlyChangedFields() {
+        PacketLine line = factory.line(ORIGIN, new Vector3f(100, 64, 100), new Vector3f(102, 64, 100), 0.1f)
+                .interpolationDuration(4)
+                .build();
+        line.spawn();
+        VirtualEntity entity = line.getEntities().get(0);
+        List<PacketWrapper<?>> sent = new ArrayList<>();
+        entity.addViewer(VirtualViewer.of(UUID.randomUUID(), sent::add));
+
+        // The second update repeats every value and must still restart the interpolation.
+        for (int update = 0; update < 2; update++) {
+            sent.clear();
+            line.setColor(0x12345678);
+
+            WrapperPlayServerEntityMetadata packet = (WrapperPlayServerEntityMetadata) sent.get(1);
+            assertEquals(Set.of(
+                            index(entity, "BACKGROUND_COLOR"),
+                            index(entity, "TRANSFORMATION_INTERPOLATION_DURATION"),
+                            index(entity, "TRANSFORMATION_INTERPOLATION_START_DELTA_TICKS")),
+                    packet.getEntityMetadata().stream().map(data -> data.getIndex()).collect(Collectors.toSet()));
+        }
+    }
+
+    @Test
+    void removalSendsOnePacketForAnchorAndPieces() {
+        PacketTriangle triangle = factory.triangle(ORIGIN,
+                        new Vector3f(100, 64, 100), new Vector3f(101, 64, 100), new Vector3f(100, 65, 100))
+                .rootAnchor(true)
+                .build();
+
+        for (boolean viewerOnly : new boolean[]{true, false}) {
+            triangle.spawn();
+            List<PacketWrapper<?>> sent = new ArrayList<>();
+            VirtualViewer viewer = VirtualViewer.of(UUID.randomUUID(), sent::add);
+            triangle.getRootAnchor().addViewer(viewer);
+            triangle.getEntities().forEach(entity -> entity.addViewer(viewer));
+            sent.clear();
+
+            if (viewerOnly) {
+                triangle.removeViewer(viewer.id());
+            }
+            triangle.remove();
+
+            assertEquals(3, sent.size(), "one bundled removal: " + sent);
+            assertEquals(4, ((WrapperPlayServerDestroyEntities) sent.get(1)).getEntityIds().length);
+        }
+    }
+
+    @Test
+    void removalAfterTheManagerClosedIsHarmless() {
+        PacketLine line = factory.line(ORIGIN, new Vector3f(100, 64, 100), new Vector3f(102, 64, 100), 0.1f)
+                .build();
+        line.spawn();
+        manager.close();
+
+        line.removeViewer(UUID.randomUUID());
+        line.remove();
+
+        assertEquals(0, line.getEntityCount());
+    }
+
+    private static int index(VirtualEntity entity, String field) {
+        return entity.metadata().schema().require(field).index();
     }
 
     @Test

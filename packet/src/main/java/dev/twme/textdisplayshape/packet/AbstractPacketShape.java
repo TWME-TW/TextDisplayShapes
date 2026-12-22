@@ -121,15 +121,14 @@ public abstract class AbstractPacketShape implements Shape {
 
     @Override
     public void remove() {
-        for (VirtualEntity entity : entities) {
-            entity.remove();
+        List<VirtualEntity> removed = new ArrayList<>(entities);
+        if (rootAnchor != null) {
+            removed.add(rootAnchor);
         }
         entities.clear();
-        if (rootAnchor != null) {
-            rootAnchor.remove();
-            rootAnchor = null;
-        }
+        rootAnchor = null;
         spawned = false;
+        entityManager.removeAll(removed);
     }
 
     @Override
@@ -157,13 +156,16 @@ public abstract class AbstractPacketShape implements Shape {
     @Override
     public void removeViewer(UUID playerUUID) {
         viewerUUIDs.remove(playerUUID);
-        if (spawned) {
-            if (rootAnchor != null) {
-                rootAnchor.removeViewer(playerUUID);
-            }
-            for (VirtualEntity entity : entities) {
-                entity.removeViewer(playerUUID);
-            }
+        if (spawned && !entityManager.isClosed()) {
+            entityManager.bundle(() -> {
+                // The anchor goes first so that hiding its passengers needs no separate dismount packets.
+                if (rootAnchor != null) {
+                    rootAnchor.removeViewer(playerUUID);
+                }
+                for (VirtualEntity entity : entities) {
+                    entity.removeViewer(playerUUID);
+                }
+            });
         }
     }
 
@@ -216,11 +218,11 @@ public abstract class AbstractPacketShape implements Shape {
                 VirtualTextDisplaySupport.setTransform(entity,
                         transforms.get(index).relativeTo(origin.getX(), origin.getY(), origin.getZ()));
                 VirtualTextDisplaySupport.setInterpolation(entity, interpolationDuration);
-                entity.syncMetadata();
+                entity.syncMetadataChanges();
             }
-            while (entities.size() > transforms.size()) {
-                entities.remove(entities.size() - 1).remove();
-            }
+            List<VirtualEntity> surplus = entities.subList(reused, entities.size());
+            entityManager.removeAll(surplus);
+            surplus.clear();
             if (rootAnchorEnabled && rootAnchor == null && transforms.size() > reused) {
                 rootAnchor = PacketRootAnchorSupport.createRootAnchor(entityManager, origin, viewRange, Set.of());
                 VirtualTextDisplaySupport.setTeleportDuration(rootAnchor, teleportDuration);
@@ -242,7 +244,7 @@ public abstract class AbstractPacketShape implements Shape {
             for (VirtualEntity entity : entities) {
                 VirtualTextDisplaySupport.setBackgroundColor(entity, argb);
                 VirtualTextDisplaySupport.setInterpolation(entity, interpolationDuration);
-                entity.syncMetadata();
+                entity.syncMetadataChanges();
             }
         });
     }
@@ -295,7 +297,7 @@ public abstract class AbstractPacketShape implements Shape {
         entityManager.bundle(() -> {
             for (VirtualEntity mover : movers()) {
                 VirtualTextDisplaySupport.setTeleportDuration(mover, teleportDuration);
-                mover.syncMetadata();
+                mover.syncMetadataChanges();
                 mover.teleport(target);
             }
         });
