@@ -7,7 +7,7 @@
     <parent>
         <groupId>dev.twme</groupId>
         <artifactId>TextDisplayShape</artifactId>
-        <version>3.1.1</version>
+        <version>3.2.0</version>
         <relativePath>../pom.xml</relativePath>
     </parent>
 
@@ -89,19 +89,8 @@
         <dependency>
             <groupId>com.github.twme-ai</groupId>
             <artifactId>VirtualEntities</artifactId>
-            <version>v0.10.0</version>
+            <version>v0.11.0</version>
             <scope>compile</scope>
-            <!-- v0.10.0 lists these as compile dependencies; consumers would shade a second PacketEvents. -->
-            <exclusions>
-                <exclusion>
-                    <groupId>com.github.retrooper</groupId>
-                    <artifactId>*</artifactId>
-                </exclusion>
-                <exclusion>
-                    <groupId>net.kyori</groupId>
-                    <artifactId>*</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>org.mockito</groupId>

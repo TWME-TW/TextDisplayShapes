@@ -6,6 +6,7 @@ Version 3.0.0 replaces the packet module's EntityLib implementation with Virtual
 Version 3.0.1 adds Minecraft 26.3 support and corrects Text Display line and face orientation.
 Version 3.1.0 adds in-place animated updates (`setPoints`, `setColor`, `translate`, interpolation and teleport durations), reusable `ShapeStyle`, `ShapeGroup`, box outlines and faces, and batched packet updates.
 Version 3.1.1 adds Minecraft 26.4 support through PacketEvents 2.15.1.
+Version 3.2.0 sends only changed metadata for packet-shape updates and removes a whole shape with one packet.
 
 ## Modules
 
@@ -22,7 +23,7 @@ Version 3.1.1 adds Minecraft 26.4 support through PacketEvents 2.15.1.
 - Java 17+ at runtime: the published modules keep Java 17 bytecode
 - Java 25 to build from source, because the 26.4 APIs are Java 25 class files
 - PacketEvents 2.15.1+ initialized by the host platform when using the packet module
-- VirtualEntities v0.10.0 is pulled transitively by the packet module
+- VirtualEntities v0.11.0 is pulled transitively by the packet module
 
 | Component | Version |
 | --- | --- |
@@ -52,7 +53,7 @@ Then add the needed module. For packet-only rendering:
 <dependency>
     <groupId>dev.twme</groupId>
     <artifactId>textdisplayshape-packet</artifactId>
-    <version>3.1.1</version>
+    <version>3.2.0</version>
 </dependency>
 ```
 
@@ -73,7 +74,7 @@ the project's release workflow. Prefer the TWME repository for production builds
 <dependency>
     <groupId>com.github.TWME-TW.TextDisplayShapes</groupId>
     <artifactId>textdisplayshape-packet</artifactId>
-    <version>v3.1.1</version>
+    <version>v3.2.0</version>
 </dependency>
 ```
 
