@@ -53,7 +53,7 @@
         <dependency>
             <groupId>io.papermc.paper</groupId>
             <artifactId>paper-api</artifactId>
-            <version>26.4.1.build.81-alpha</version>
+            <version>26.4.1.build.91-beta</version>
             <scope>provided</scope>
         </dependency>
         <dependency>
